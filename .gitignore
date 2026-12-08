@@ -1,0 +1,11 @@
+# Fichiers générés ou locaux
+demo/chroma/
+demo/drafts.csv
+**/__pycache__/
+*.pyc
+.env
+.venv/
+node_modules/
+.claude/
+livrables_automatisation/demo_python/chroma/
+livrables_automatisation/demo_python/drafts.csv

@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ContentFlow AI — Script oral</title>
+<style>
+  @page { size: A4; margin: 18mm 18mm 18mm 18mm; }
+  :root { --night: #14213d; --coral: #ff6b5b; --muted: #6b7280; --soft: #f3f4f8; --line: #e6e8ee; }
+  * { box-sizing: border-box; }
+  body { font: 11pt/1.55 "Segoe UI", system-ui, sans-serif; color: #1b1f2a; margin: 0; }
+  h1 { font-size: 26pt; color: var(--night); margin: 0 0 4pt; letter-spacing: -0.5pt; }
+  .kicker { color: var(--coral); font-weight: 700; font-size: 10pt; text-transform: uppercase; letter-spacing: 1pt; }
+  .sub { color: var(--muted); margin: 0 0 14pt; }
+  .meta { display: flex; gap: 10pt; margin-bottom: 16pt; }
+  .meta div { flex: 1; background: var(--soft); border-radius: 8pt; padding: 8pt 10pt; font-size: 9.5pt; }
+  .meta b { display: block; font-size: 15pt; color: var(--night); }
+  table.plan { width: 100%; border-collapse: collapse; font-size: 9.5pt; margin-bottom: 8pt; }
+  table.plan th { text-align: left; color: var(--muted); font-weight: 600; border-bottom: 1px solid var(--line); padding: 4pt 6pt; }
+  table.plan td { border-bottom: 1px solid var(--line); padding: 4pt 6pt; }
+  table.plan td.t { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .legend { font-size: 9pt; color: var(--muted); margin: 10pt 0 0; }
+  .slide { break-inside: avoid-page; margin-top: 16pt; }
+  .slide-head { display: flex; align-items: baseline; gap: 8pt; border-bottom: 2px solid var(--night); padding-bottom: 3pt; margin-bottom: 8pt; }
+  .num { background: var(--night); color: #fff; border-radius: 50%; width: 20pt; height: 20pt; display: inline-flex; align-items: center; justify-content: center; font-weight: 700; font-size: 10pt; flex: none; }
+  .slide-head h2 { font-size: 14pt; margin: 0; color: var(--night); flex: 1; }
+  .time { color: var(--coral); font-weight: 700; font-size: 10pt; white-space: nowrap; }
+  .say p { margin: 0 0 6pt; }
+  .act { background: #fff0ee; border-radius: 6pt; padding: 5pt 9pt; margin: 6pt 0; font-size: 9.5pt; }
+  .act::before { content: "▶ Action : "; font-weight: 700; color: var(--coral); }
+  .tip { background: var(--soft); border-radius: 6pt; padding: 5pt 9pt; margin: 6pt 0; font-size: 9.5pt; color: #374151; }
+  .tip::before { content: "Conseil : "; font-weight: 700; color: var(--night); }
+  .key { font-weight: 700; color: var(--night); }
+  .trans { font-style: italic; color: var(--muted); }
+  .page-break { break-before: page; }
+  h3 { font-size: 14pt; color: var(--night); margin: 0 0 8pt; border-bottom: 2px solid var(--night); padding-bottom: 3pt; }
+  .qa { break-inside: avoid; margin-bottom: 9pt; }
+  .qa .q { font-weight: 700; color: var(--night); }
+  .qa .q::before { content: "Q. "; color: var(--coral); }
+  .qa .a { margin: 2pt 0 0; }
+  ul.check { list-style: none; padding: 0; margin: 0; }
+  ul.check li { padding: 3pt 0 3pt 20pt; position: relative; }
+  ul.check li::before { content: "☐"; position: absolute; left: 0; color: var(--coral); font-size: 12pt; line-height: 1.2; }
+  code { font-family: Consolas, monospace; font-size: 9.5pt; background: var(--soft); padding: 0 3pt; border-radius: 3pt; }
+</style>
+</head>
+<body>
+
+<div class="kicker">Script oral · IA générative textuelle</div>
+<h1>ContentFlow AI</h1>
+<p class="sub">Automatisation de la génération, de l'adaptation multi-plateforme et de la planification de contenus Social Media par LLM et RAG<br><b style="color:#14213d">Moumen Doae Malak &amp; Laachir Haddi</b></p>
+
+<div class="meta">
+  <div><b>≈ 8 min</b>durée totale visée</div>
+  <div><b>9 slides</b>dont une démo vidéo de 1 min 08</div>
+  <div><b>≈ 130 mots/min</b>rythme conseillé : posé, pas lu</div>
+</div>
+
+<table class="plan">
+  <tr><th>#</th><th>Slide</th><th>Message clé</th><th style="text-align:right">Durée</th></tr>
+  <tr><td>1</td><td>Titre</td><td>Un pipeline complet, pas un simple prompt</td><td class="t">0:20</td></tr>
+  <tr><td>2</td><td>Problématique</td><td>Une idée, trois réécritures manuelles</td><td class="t">0:50</td></tr>
+  <tr><td>3</td><td>Architecture</td><td>5 étapes, 3 agents en parallèle, l'humain décide</td><td class="t">1:00</td></tr>
+  <tr><td>4</td><td>Workflow n8n</td><td>La même architecture en no-code</td><td class="t">0:30</td></tr>
+  <tr><td>5</td><td>Prompt engineering</td><td>RAG sémantique, few-shot, JSON, garde-fous</td><td class="t">1:15</td></tr>
+  <tr><td>6</td><td>Schéma de l'architecture</td><td>Déclencheur → traitement → IA → intégrations → résultat</td><td class="t">1:00</td></tr>
+  <tr><td>7</td><td>Démonstration</td><td>Une idée → trois contenus validés</td><td class="t">1:30</td></tr>
+  <tr><td>8</td><td>Limites et enjeux</td><td>Lucidité : hallucinations, matériel, validation</td><td class="t">1:00</td></tr>
+  <tr><td>9</td><td>Conclusion</td><td>Ce qu'il faut retenir et la suite</td><td class="t">0:30</td></tr>
+  <tr><td></td><td colspan="2"><b>Total</b></td><td class="t"><b>7:55</b></td></tr>
+</table>
+<p class="legend">Le texte courant est à dire (à reformuler avec vos mots). Les encadrés corail indiquent une action, les encadrés gris un conseil. Les phrases en italique servent de transition vers la slide suivante.</p>
+
+<!-- 1 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">1</span><h2>Titre — ContentFlow AI</h2><span class="time">0:20</span></div>
+  <div class="say">
+    <p>Bonjour. Je vous présente <span class="key">ContentFlow AI</span>, un système qui transforme une seule idée en trois contenus prêts à publier : un pour LinkedIn, un pour X et un pour Instagram.</p>
+    <p>L'objectif n'est pas de demander à une IA « écris-moi un post ». C'est de construire un <span class="key">pipeline complet</span> : il respecte la voix d'une marque, il adapte le message aux codes de chaque réseau, et il laisse toujours le dernier mot à un humain.</p>
+  </div>
+  <p class="trans">Pour comprendre pourquoi c'est utile, partons du problème.</p>
+</div>
+
+<!-- 2 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">2</span><h2>Un même message, réécrit trois fois à la main</h2><span class="time">0:50</span></div>
+  <div class="say">
+    <p>Quand une entreprise a une annonce à faire, elle ne peut pas publier le même texte partout. Chaque réseau a ses codes.</p>
+    <p>Sur <span class="key">LinkedIn</span>, il faut une accroche forte, un texte aéré, un ton professionnel et un appel à l'action. Sur <span class="key">X</span>, on est limité à 280 caractères, donc il faut un message percutant ou un thread. Sur <span class="key">Instagram</span>, c'est une légende engageante, une dizaine de hashtags ciblés, et il faut en plus penser au visuel.</p>
+    <p>Résultat : trois problèmes. D'abord <span class="key">du temps perdu</span>, parce que chaque idée coûte trois rédactions. Ensuite <span class="key">un ton incohérent</span> d'un réseau ou d'un rédacteur à l'autre. Et si on utilise un chatbot naïvement, on obtient le fameux <span class="key">style « générique IA »</span>, avec des textes interchangeables et pleins de clichés.</p>
+    <p>D'où notre question : peut-on automatiser cette adaptation <span class="key">sans perdre la voix de la marque ni le contrôle humain</span> ?</p>
+  </div>
+  <p class="trans">Voici l'architecture que nous avons construite pour y répondre.</p>
+</div>
+
+<!-- 3 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">3</span><h2>Architecture du pipeline</h2><span class="time">1:00</span></div>
+  <div class="say">
+    <p>Le pipeline tient en cinq étapes.</p>
+    <p><span class="key">Un, l'entrée</span> : une idée brute, un lien d'article ou une ligne ajoutée dans un tableur.</p>
+    <p><span class="key">Deux, le RAG</span>, pour « génération augmentée par récupération ». Avant d'écrire quoi que ce soit, le système va chercher dans une base de connaissances la charte éditoriale de la marque, d'anciens posts déjà validés et la liste des mots interdits.</p>
+    <p><span class="key">Trois, et c'est le cœur</span> : trois agents spécialisés travaillent en parallèle. Chacun a son propre prompt système et son propre format de sortie, un pour chaque réseau.</p>
+    <p><span class="key">Quatre, la validation humaine</span> : les brouillons sont présentés à une personne qui peut valider, rejeter ou régénérer en un clic. Rien n'est publié sans son accord.</p>
+    <p><span class="key">Cinq, la publication</span>, via les API des plateformes, comme celle de LinkedIn.</p>
+    <p>Enfin, la flèche en pointillés représente la boucle de rétroaction : les posts validés et performants peuvent enrichir la base de connaissances, et le système s'améliore avec le temps.</p>
+    <p>Nous avons implémenté cette architecture deux fois : une démo en Python, et un workflow no-code.</p>
+  </div>
+  <p class="trans">Commençons par la version no-code.</p>
+</div>
+
+<!-- 4 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">4</span><h2>Le même pipeline en no-code avec n8n</h2><span class="time">0:30</span></div>
+  <div class="say">
+    <p>Voici la même architecture dans <span class="key">n8n</span>, un outil d'automatisation visuel. C'est la version qu'une équipe marketing pourrait maintenir sans développeur.</p>
+    <p>Le flux démarre tout seul dès qu'on ajoute une idée dans <span class="key">Google Sheets</span>. Si la ligne contient un lien, l'article est récupéré. On construit ensuite le contexte de marque, puis les trois agents rédigent en parallèle. Chacun utilise le modèle local Qwen 2.5, servi par Ollama, avec un <span class="key">parseur de sortie structurée</span>, avec le même schéma JSON que dans la démo.</p>
+    <p>Le nœud <span class="key">Slack « Send and Wait »</span> attend la décision humaine avant toute publication. Nous détaillerons cette chaîne avec le schéma de l'architecture.</p>
+  </div>
+  <p class="trans">Mais ce qui fait la qualité des textes, c'est la façon dont on contraint le modèle.</p>
+</div>
+
+<!-- 5 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">5</span><h2>Prompt engineering et voix de marque</h2><span class="time">1:15</span></div>
+  <div class="say">
+    <p>Quatre techniques empêchent le modèle d'écrire de façon générique.</p>
+    <p><span class="key">Un, le RAG sémantique.</span> La charte et les anciens posts sont transformés en vecteurs par un modèle d'embeddings multilingue, <em>multilingual-e5</em>, puis stockés dans la base vectorielle <span class="key">ChromaDB</span>. On retrouve ainsi les extraits les plus proches <em>par le sens</em>, pas par les mots. Exemple : la phrase « un bot a donné une info fausse » retrouve notre post sur « les limites des chatbots », avec un score de 0,85, alors qu'elles n'ont aucun mot en commun. Une recherche par mots-clés en serait incapable.</p>
+    <p><span class="key">Deux, le few-shot prompting.</span> On injecte dans le prompt les deux posts validés les plus proches du sujet, pour le réseau ciblé. Le modèle imite alors un style réel plutôt qu'un style moyen.</p>
+    <p><span class="key">Trois, les sorties structurées.</span> Pour chaque réseau, on impose un schéma JSON directement au modèle, grâce au paramètre « format » d'Ollama. Pour X, par exemple : un type, « post » ou « thread », et une liste de tweets. Le résultat est donc toujours exploitable par le programme, sans analyse de texte fragile.</p>
+    <p><span class="key">Quatre, les garde-fous</span>, vérifiés par du code et non par le modèle : une liste d'expressions interdites comme « plongeons » ou « révolutionner », la limite de 280 caractères, le nombre de hashtags, et les dates ou les prix qui n'apparaissent pas dans la source. En cas d'échec, le système redemande une version corrigée une seule fois, en donnant la liste des erreurs.</p>
+  </div>
+  <div class="tip">C'est la slide la plus technique : ralentissez et appuyez-vous sur l'exemple du RAG, il marque les esprits.</div>
+  <p class="trans">Voyons maintenant comment cette automatisation est construite et comment une autre personne peut la réinstaller.</p>
+</div>
+
+<!-- 6 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">6</span><h2>Schéma de l'architecture : du déclencheur au résultat</h2><span class="time">1:00</span></div>
+  <div class="say">
+    <p>Ce schéma résume l'automatisation en cinq blocs.</p>
+    <p><span class="key">Le déclencheur</span> : une ligne ajoutée dans l'onglet « Idées » de Google Sheets. n8n vérifie la feuille chaque minute.</p>
+    <p><span class="key">Le traitement</span> : si la ligne contient un lien, n8n récupère le texte de l'article. Puis un nœud Code assemble le contexte de marque : la charte, les mots interdits et des exemples.</p>
+    <p><span class="key">L'IA</span> : les trois agents appellent un modèle local, Qwen 2.5 servi par Ollama, et un parseur JSON garantit le format de chaque réponse.</p>
+    <p><span class="key">Les intégrations externes</span> : Slack envoie les brouillons et met le flux en pause jusqu'à la décision humaine. Si c'est validé, LinkedIn publie le post.</p>
+    <p><span class="key">Le résultat</span> : un post publié ou rejeté, le statut écrit dans la feuille, et l'historique de chaque exécution dans n8n.</p>
+  </div>
+  <p class="trans">Passons maintenant à la démonstration.</p>
+</div>
+
+<!-- 6 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">7</span><h2>Démonstration</h2><span class="time">1:30</span></div>
+  <div class="act">Cliquer sur la vidéo pour la lancer (1 min 08, sous-titrée, vraies générations avec Ollama ; les deux attentes sont accélérées et un compteur affiche le temps réel). Ou, si la démo en direct est prête : basculer sur le navigateur à l'adresse <code>http://localhost:8765</code>.</div>
+  <div class="say">
+    <p>Je saisis une idée brute : « Nous lançons un atelier de deux heures pour aider les PME à automatiser la rédaction de leurs devis avec l'IA. » Un seul clic lance tout le pipeline.</p>
+    <p>D'abord, on voit ce que le <span class="key">RAG</span> a récupéré : des extraits de la charte, avec leur score de similarité.</p>
+    <p>Puis les <span class="key">trois versions</span> apparaissent. Sur LinkedIn, une accroche, un texte aéré et une question finale. Sur X, un thread, avec le compteur de caractères de chaque tweet : tous restent sous 280. Sur Instagram, une légende, des hashtags ciblés et un prompt pour générer le visuel. Sous chaque carte, la ligne verte confirme que les garde-fous sont respectés.</p>
+    <p>Enfin, la <span class="key">validation humaine</span> : je valide LinkedIn, je régénère X parce que je veux une autre version, puis je le valide, et je valide Instagram. Chaque décision est enregistrée dans la file de validation, prête pour la publication.</p>
+  </div>
+  <div class="tip">Si on vous demande pourquoi certains passages vont plus vite : la génération locale prend environ 1 min 50 pour les trois versions pendant l'enregistrement, donc l'attente est accélérée ×10. Le compteur orange affiche le temps réel. En démo en direct, prévoyez ce temps d'attente : c'est le bon moment pour commenter le RAG.</div>
+  <p class="trans">Ce système fonctionne, mais il a des limites qu'il faut regarder en face.</p>
+</div>
+
+<!-- 7 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">8</span><h2>Limites et enjeux</h2><span class="time">1:00</span></div>
+  <div class="say">
+    <p>Six points de vigilance.</p>
+    <p><span class="key">Les hallucinations</span> : le RAG et la consigne « n'invente aucun chiffre » réduisent le risque, mais ne le suppriment pas.</p>
+    <p><span class="key">L'homogénéisation du web</span> : si tout le monde automatise ses contenus, ils finissent par se ressembler. La voix de marque et les exemples few-shot sont justement notre parade.</p>
+    <p><span class="key">Le matériel et la qualité</span> : le modèle tourne en local avec Ollama, donc il n'y a aucun coût d'API. En contrepartie, il faut une carte graphique : environ une minute pour les trois versions sur notre ordinateur portable. Et un modèle de sept milliards de paramètres se trompe plus qu'un grand modèle : il lui arrive d'inventer une date. Nos garde-fous la détectent, et l'humain tranche.</p>
+    <p><span class="key">La validation humaine</span>, c'est un choix d'architecture, pas un détail. La responsabilité éditoriale reste humaine, tout comme la détection des erreurs factuelles et des sujets sensibles.</p>
+    <p><span class="key">Les droits sur les visuels</span> générés posent des questions de propriété et de transparence. Faut-il mentionner l'usage de l'IA ?</p>
+    <p>Et enfin, <span class="key">la confidentialité</span> : avec un modèle local, les textes restent sur la machine. Seuls Slack, Google et LinkedIn reçoivent les contenus.</p>
+  </div>
+</div>
+
+<!-- 8 -->
+<div class="slide">
+  <div class="slide-head"><span class="num">9</span><h2>Conclusion</h2><span class="time">0:30</span></div>
+  <div class="say">
+    <p>Pour résumer : <span class="key">une idée, trois contenus adaptés, une voix de marque respectée, et un humain qui garde le dernier mot</span>.</p>
+    <p>Pour aller plus loin, trois pistes : réinjecter les posts qui performent le mieux dans la base RAG, faire du fine-tuning sur les posts validés quand le volume le permettra, et ajouter de nouveaux canaux comme la newsletter ou TikTok. Pour ces derniers, il suffit d'un agent et d'un schéma de plus.</p>
+    <p>Merci de votre attention. Avez-vous des questions ?</p>
+  </div>
+</div>
+
+<!-- Q&A -->
+<div class="page-break"></div>
+<h3>Questions probables et éléments de réponse</h3>
+
+<div class="qa"><div class="q">Pourquoi un RAG plutôt que mettre toute la charte dans le prompt ?</div>
+<p class="a">Ici la base est petite, donc les deux fonctionneraient. Le RAG devient indispensable quand la base grandit, avec des centaines de posts validés : on ne sélectionne que les exemples pertinents pour le sujet. Le prompt reste court et ciblé, ce qui coûte moins cher et donne de meilleurs exemples few-shot.</p></div>
+
+<div class="qa"><div class="q">Pourquoi des embeddings et pas TF-IDF ?</div>
+<p class="a">TF-IDF compare les mots, pas le sens. Un sujet sur une « nouvelle offre » ne retrouverait pas un ancien post sur un « lancement produit ». Les embeddings multilingual-e5 capturent le sens, en français, et tournent en local, donc gratuitement et hors ligne.</p></div>
+
+<div class="qa"><div class="q">Pourquoi trois agents séparés plutôt qu'un seul appel qui produit les trois versions ?</div>
+<p class="a">Chaque agent a un prompt système et un schéma de sortie spécialisés. Les règles d'un réseau ne polluent donc pas les autres. Les trois appels tournent en parallèle, donc ce n'est pas plus lent. Et on peut régénérer une seule version sans toucher aux deux autres.</p></div>
+
+<div class="qa"><div class="q">Comment garantissez-vous le format de sortie ?</div>
+<p class="a">Par les sorties structurées de l'API : on fournit un schéma JSON et le modèle est contraint de le respecter. Ensuite, les garde-fous vérifient en Python ce qu'un schéma ne peut pas exprimer : les mots interdits, la longueur des tweets, le nombre de hashtags.</p></div>
+
+<div class="qa"><div class="q">Qu'est-ce qui empêche le modèle d'inventer des chiffres ?</div>
+<p class="a">Une consigne explicite dans le prompt, le contexte fourni par le RAG et, surtout, la validation humaine. On ne prétend pas supprimer les hallucinations : c'est justement pour cela que rien n'est publié automatiquement.</p></div>
+
+<div class="qa"><div class="q">Quel modèle utilisez-vous, et pourquoi ?</div>
+<p class="a">Qwen 2.5 en version 7 milliards de paramètres, servi en local par Ollama. Il est gratuit, il écrit bien en français, il tient sur la carte graphique d'un ordinateur portable, et Ollama sait lui imposer un schéma JSON. Les données ne quittent pas la machine. Le modèle se change par une variable d'environnement, par exemple pour qwen2.5:14b si on veut plus de qualité.</p></div>
+
+<div class="qa"><div class="q">Quelle différence entre la démo Python et le workflow n8n ?</div>
+<p class="a">Même architecture, deux publics. La démo Python montre l'implémentation technique : RAG vectoriel, garde-fous codés, interface sur mesure. Le workflow n8n montre comment une équipe non technique pourrait l'exploiter au quotidien, avec Google Sheets, Slack et LinkedIn.</p></div>
+
+<div class="qa"><div class="q">La marque Atelier Nova existe-t-elle ?</div>
+<p class="a">Non, c'est une marque fictive créée pour la démonstration. Pour l'adapter à une vraie marque, il suffit de remplacer les trois fichiers de la base de connaissances : la charte, les mots interdits et les posts validés.</p></div>
+
+<div style="break-inside: avoid; margin-top:16pt"><h3>Checklist avant la soutenance</h3>
+<ul class="check">
+  <li>Ouvrir le PowerPoint et tester la lecture de la vidéo sur la slide 7 avec l'ordinateur de présentation.</li>
+  <li>Si démo en direct : lancer <code>python -m uvicorn app:app --port 8765</code> dans <code>demo/</code> au moins 2 minutes avant (chargement du modèle d'embeddings).</li>
+  <li>Vérifier le bandeau : jaune = mode démo, vert = Ollama en direct (Ollama doit être lancé, avec le modèle <code>qwen2.5:7b</code>).</li>
+  <li>Vider la file de validation (supprimer <code>demo/drafts.csv</code>) pour repartir d'un tableau propre.</li>
+  <li>Ne pas déplacer <code>ContentFlow_AI_demo.mp4</code> : le lien « Vidéo de démonstration » (slide 7) ouvre ce fichier à son emplacement actuel. Pour lancer le lien, un simple clic suffit en diaporama ; en mode édition, faire Ctrl + clic. Sur un autre ordinateur, utiliser la vidéo intégrée dans la slide.</li>
+  <li>Chronométrer une répétition complète : viser 8 min environ.</li>
+</ul></div>
+
+</body>
+</html>

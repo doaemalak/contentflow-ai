@@ -1,0 +1,729 @@
+{
+  "name": "ContentFlow AI — génération multi-plateforme",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "mode": "everyMinute"
+            }
+          ]
+        },
+        "event": "rowAdded",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/VOTRE_ID_DE_FEUILLE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Idées"
+        }
+      },
+      "id": "4216f22c-36ee-4072-a1e6-ede6aeb9967c",
+      "name": "Nouvelle idée (Google Sheets)",
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        300
+      ],
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "CHANGER",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "8bdfdd33-e6f0-4b1d-a1e6-f6ede0f91505",
+              "leftValue": "={{ $json.lien }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "46e47ff6-2b5e-405d-bcee-ef84b6d030e7",
+      "name": "Lien présent ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        220,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.lien }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "text"
+            }
+          }
+        }
+      },
+      "id": "1083a1ff-91d9-47f5-89bf-b5dce1cf803e",
+      "name": "Récupérer l'article",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        440,
+        200
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Contexte brand voice : version no-code du RAG de la démo Python.\n// En production, ce nœud interrogerait une base vectorielle (Qdrant, Pinecone, Supabase) via un Vector Store Retriever.\nconst charte = `Ton : direct, concret, chaleureux mais professionnel. On vouvoie toujours.\nCommencer par un fait, une question ou une situation vécue, jamais par une généralité.\nPhrases courtes. 2 emojis maximum. Toujours finir par un appel à l'action. Hashtags à la fin.\nValeurs : l'IA libère du temps ; l'humain garde la décision finale ; transparence sur les coûts et limites.`;\nconst motsInterdits = ['plongeons', 'dans un monde en constante évolution', 'révolutionner', 'game changer',\n  'incontournable', 'il est important de noter', 'booster', 'synergie', 'disruptif', \"n'hésitez pas\"];\nconst exemples = `Exemple LinkedIn validé :\nUne PME de 25 personnes passait 11 heures par semaine à saisir des factures.\nAujourd'hui, c'est 40 minutes. [...] Combien d'heures votre équipe passe-t-elle sur la saisie ?\n#Automatisation #PME #IA\n\nExemple X validé :\n11 h par semaine de saisie de factures → 40 minutes. Le secret : l'IA extrait, l'humain valide les cas douteux. #Automatisation`;\n\nconst idee = $('Nouvelle idée (Google Sheets)').first().json;\nlet article = '';\ntry { article = String($('Récupérer l\\'article').first().json.data || '').replace(/<[^>]+>/g, ' ').replace(/\\s+/g, ' ').slice(0, 6000); } catch (e) {}\n\nreturn [{ json: {\n  ligne: idee.row_number,\n  sujet: idee.sujet,\n  source: article ? `${idee.sujet}\\n\\nArticle :\\n${article}` : idee.sujet,\n  contexte: `${charte}\\n\\nExpressions interdites : ${motsInterdits.join(', ')}\\n\\n${exemples}`,\n} }];"
+      },
+      "id": "c049ec93-37f4-4e8c-9d4a-3ffb69200cbd",
+      "name": "Contexte brand voice (RAG)",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        660,
+        300
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<contexte_marque>\n{{ $json.contexte }}\n</contexte_marque>\n\n<contenu_source>\n{{ $json.source }}\n</contenu_source>\n\nRédige la version adaptée à ce réseau.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Tu es le rédacteur social media senior de la marque Atelier Nova. Réseau cible : LinkedIn. Hook de 1-2 lignes, corps aéré (600-1200 caractères), CTA en question ouverte, 3 à 5 hashtags. Respecte strictement la charte et le style des exemples. N'invente aucun chiffre, lieu, prix, date ou fait absent de la source. N'utilise aucune expression interdite. Écris en français."
+            }
+          ]
+        }
+      },
+      "id": "4133d18d-a2d1-4c53-8ddb-225c4f32215f",
+      "name": "Agent LinkedIn",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        920,
+        60
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {
+          "temperature": 0.6,
+          "numCtx": 4096,
+          "format": "json"
+        }
+      },
+      "id": "ba3a8a7f-3fc5-4a45-a86c-4192efa7fbff",
+      "name": "Ollama (LinkedIn)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        860,
+        240
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CHANGER",
+          "name": "Ollama local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"hook\": {\n      \"type\": \"string\"\n    },\n    \"corps\": {\n      \"type\": \"string\"\n    },\n    \"cta\": {\n      \"type\": \"string\"\n    },\n    \"hashtags\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"hook\",\n    \"corps\",\n    \"cta\",\n    \"hashtags\"\n  ]\n}"
+      },
+      "id": "fee7b877-3d48-462a-ab20-82ea45c35592",
+      "name": "Sortie JSON (LinkedIn)",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        240
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<contexte_marque>\n{{ $json.contexte }}\n</contexte_marque>\n\n<contenu_source>\n{{ $json.source }}\n</contenu_source>\n\nRédige la version adaptée à ce réseau.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Tu es le rédacteur social media senior de la marque Atelier Nova. Réseau cible : X. type = post (1 tweet) ou thread (3 à 5 tweets). 280 caractères MAXIMUM par tweet. 1-2 hashtags dans le dernier tweet. Respecte strictement la charte et le style des exemples. N'invente aucun chiffre, lieu, prix, date ou fait absent de la source. N'utilise aucune expression interdite. Écris en français."
+            }
+          ]
+        }
+      },
+      "id": "34a38477-6199-419e-b092-b43672a955fd",
+      "name": "Agent X",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        920,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {
+          "temperature": 0.6,
+          "numCtx": 4096,
+          "format": "json"
+        }
+      },
+      "id": "234a9fe9-4601-40ac-9d23-17e18264c27d",
+      "name": "Ollama (X)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        860,
+        540
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CHANGER",
+          "name": "Ollama local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"type\": {\n      \"type\": \"string\",\n      \"enum\": [\n        \"post\",\n        \"thread\"\n      ]\n    },\n    \"tweets\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    }\n  },\n  \"required\": [\n    \"type\",\n    \"tweets\"\n  ]\n}"
+      },
+      "id": "ed9f3675-f084-4e7f-8ac4-7bae8d0ca01f",
+      "name": "Sortie JSON (X)",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        540
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=<contexte_marque>\n{{ $json.contexte }}\n</contexte_marque>\n\n<contenu_source>\n{{ $json.source }}\n</contenu_source>\n\nRédige la version adaptée à ce réseau.",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "Tu es le rédacteur social media senior de la marque Atelier Nova. Réseau cible : Instagram. Légende avec première ligne forte, 2 emojis max, CTA final ; 10 à 15 hashtags en minuscules ; prompt_visuel décrivant une image illustrative bleu nuit et corail, sans texte. Respecte strictement la charte et le style des exemples. N'invente aucun chiffre, lieu, prix, date ou fait absent de la source. N'utilise aucune expression interdite. Écris en français."
+            }
+          ]
+        }
+      },
+      "id": "69ce19a5-5ad5-45b6-9d20-245b1509de4e",
+      "name": "Agent Instagram",
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        920,
+        660
+      ]
+    },
+    {
+      "parameters": {
+        "model": "qwen2.5:7b",
+        "options": {
+          "temperature": 0.6,
+          "numCtx": 4096,
+          "format": "json"
+        }
+      },
+      "id": "b430d507-2fe9-4ec3-9eed-d4e01ba2fa62",
+      "name": "Ollama (Instagram)",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
+      "typeVersion": 1,
+      "position": [
+        860,
+        840
+      ],
+      "credentials": {
+        "ollamaApi": {
+          "id": "CHANGER",
+          "name": "Ollama local"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"legende\": {\n      \"type\": \"string\"\n    },\n    \"hashtags\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"string\"\n      }\n    },\n    \"prompt_visuel\": {\n      \"type\": \"string\"\n    }\n  },\n  \"required\": [\n    \"legende\",\n    \"hashtags\",\n    \"prompt_visuel\"\n  ]\n}"
+      },
+      "id": "e044e8eb-bafe-4c51-972a-0f13e1479087",
+      "name": "Sortie JSON (Instagram)",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        1040,
+        840
+      ]
+    },
+    {
+      "parameters": {
+        "numberInputs": 3
+      },
+      "id": "a63952af-c1c0-4599-85f4-ad2812c7cfcf",
+      "name": "Rassembler les 3 versions",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1300,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Assemble les 3 sorties structurées en un seul message de validation.\nconst [li, x, ig] = $input.all().map(i => i.json.output);\n// Les petits modèles locaux oublient parfois le # : on normalise les hashtags.\nconst tag = (h, low) => { const s = String(h).replace(/[#_\\s]/g, ''); return '#' + (low ? s.toLowerCase() : s); };\nli.hashtags = [...new Set(li.hashtags.map(h => tag(h, false)))];\nig.hashtags = [...new Set(ig.hashtags.map(h => tag(h, true)))];\nconst ctx = $('Contexte brand voice (RAG)').first().json;\nconst message = [\n  `*Nouvelle proposition — ${ctx.sujet}*`,\n  '', '*LinkedIn*', li.hook, '', li.corps, '', li.cta, li.hashtags.join(' '),\n  '', '*X*', ...x.tweets.map((t, i) => `${i + 1}. ${t} (${t.length}/280)`),\n  '', '*Instagram*', ig.legende, ig.hashtags.join(' '), `_Visuel : ${ig.prompt_visuel}_`,\n].join('\\n');\nreturn [{ json: { ligne: ctx.ligne, sujet: ctx.sujet, linkedin: li, x, instagram: ig, message } }];"
+      },
+      "id": "ffc1971e-9df9-46a8-bbd1-bd90369dba66",
+      "name": "Assembler les brouillons",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1520,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "sendAndWait",
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "mode": "name",
+          "value": "#validation-contenus"
+        },
+        "message": "={{ $json.message }}",
+        "approvalOptions": {
+          "values": {
+            "approvalType": "double",
+            "approveLabel": "Valider et programmer",
+            "disapproveLabel": "Rejeter"
+          }
+        },
+        "options": {}
+      },
+      "id": "ec3620fd-24ef-4ec3-bd0f-3ce9cdacda2c",
+      "name": "Validation humaine (Slack)",
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.3,
+      "position": [
+        1740,
+        360
+      ],
+      "credentials": {
+        "slackApi": {
+          "id": "CHANGER",
+          "name": "Slack"
+        }
+      },
+      "webhookId": "b2cc8ded-3f52-48f3-a96b-372b6b504d85"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "typeValidation": "loose"
+          },
+          "combinator": "and",
+          "conditions": [
+            {
+              "id": "32d5bbed-e5ae-4ba9-9870-3b2a930dcb7f",
+              "leftValue": "={{ $json.data.approved }}",
+              "rightValue": true,
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "1a110c93-852d-4f41-88f5-1535707798d1",
+      "name": "Validé ?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2,
+      "position": [
+        1960,
+        360
+      ]
+    },
+    {
+      "parameters": {
+        "postAs": "person",
+        "person": "VOTRE_ID_PERSONNE_LINKEDIN",
+        "text": "={{ $('Assembler les brouillons').first().json.linkedin.hook }}\n\n{{ $('Assembler les brouillons').first().json.linkedin.corps }}\n\n{{ $('Assembler les brouillons').first().json.linkedin.cta }}\n{{ $('Assembler les brouillons').first().json.linkedin.hashtags.join(' ') }}",
+        "additionalFields": {
+          "visibility": "PUBLIC"
+        }
+      },
+      "id": "abf6a49c-69d8-43ba-beab-03166e086c5c",
+      "name": "Publier sur LinkedIn",
+      "type": "n8n-nodes-base.linkedIn",
+      "typeVersion": 1,
+      "position": [
+        2200,
+        240
+      ],
+      "credentials": {
+        "linkedInOAuth2Api": {
+          "id": "CHANGER",
+          "name": "LinkedIn"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## À configurer avant le premier lancement\n1. **Google Sheets** : URL de la feuille dans le déclencheur et les 2 nœuds « Statut » (onglet « Idées », colonnes sujet, lien, statut).\n2. **Ollama** : identifiant « Ollama local » sur les 3 nœuds « Ollama » (URL http://host.docker.internal:11434 si n8n tourne dans Docker) ; modèle qwen2.5:7b installé.\n3. **Slack** : identifiant + canal #validation-contenus.\n4. **LinkedIn** : identifiant + votre ID de personne dans « Publier sur LinkedIn ».\n\nDétails : 05_registre_credentials_variables.pdf",
+        "height": 300,
+        "width": 560,
+        "color": 5
+      },
+      "id": "83e97126-b71a-457e-892c-e8043d212178",
+      "name": "Note — à configurer",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -40,
+        -260
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/VOTRE_ID_DE_FEUILLE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Idées"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "value": {
+            "row_number": "={{ $('Assembler les brouillons').first().json.ligne }}",
+            "statut": "publié"
+          }
+        },
+        "options": {}
+      },
+      "id": "983955c1-25d3-42c0-81c8-d15ea0e33290",
+      "name": "Statut : publié",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2420,
+        240
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CHANGER",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "mode": "url",
+          "value": "https://docs.google.com/spreadsheets/d/VOTRE_ID_DE_FEUILLE"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "Idées"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "matchingColumns": [
+            "row_number"
+          ],
+          "value": {
+            "row_number": "={{ $('Assembler les brouillons').first().json.ligne }}",
+            "statut": "rejeté"
+          }
+        },
+        "options": {}
+      },
+      "id": "5306129b-4c03-44e5-ac38-1c68046d938b",
+      "name": "Statut : rejeté",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2200,
+        480
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "CHANGER",
+          "name": "Google Sheets"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Contexte brand voice (RAG)": {
+      "main": [
+        [
+          {
+            "node": "Agent LinkedIn",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agent X",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Agent Instagram",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama (LinkedIn)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent LinkedIn",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sortie JSON (LinkedIn)": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent LinkedIn",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama (X)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent X",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sortie JSON (X)": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent X",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ollama (Instagram)": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Agent Instagram",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sortie JSON (Instagram)": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Agent Instagram",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Rassembler les 3 versions",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agent X": {
+      "main": [
+        [
+          {
+            "node": "Rassembler les 3 versions",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Agent Instagram": {
+      "main": [
+        [
+          {
+            "node": "Rassembler les 3 versions",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Nouvelle idée (Google Sheets)": {
+      "main": [
+        [
+          {
+            "node": "Lien présent ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Lien présent ?": {
+      "main": [
+        [
+          {
+            "node": "Récupérer l'article",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Contexte brand voice (RAG)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Récupérer l'article": {
+      "main": [
+        [
+          {
+            "node": "Contexte brand voice (RAG)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rassembler les 3 versions": {
+      "main": [
+        [
+          {
+            "node": "Assembler les brouillons",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Assembler les brouillons": {
+      "main": [
+        [
+          {
+            "node": "Validation humaine (Slack)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validation humaine (Slack)": {
+      "main": [
+        [
+          {
+            "node": "Validé ?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validé ?": {
+      "main": [
+        [
+          {
+            "node": "Publier sur LinkedIn",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Statut : rejeté",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Publier sur LinkedIn": {
+      "main": [
+        [
+          {
+            "node": "Statut : publié",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

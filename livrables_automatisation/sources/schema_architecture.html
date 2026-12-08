@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>ContentFlow AI — Schéma de l'architecture</title>
+<style>
+  * { box-sizing: border-box; margin: 0; }
+  body { width: 1800px; height: 1000px; background: #fff; font-family: "Segoe UI", sans-serif; color: #1b1f2a; position: relative; overflow: hidden; }
+  h1 { position: absolute; left: 40px; top: 30px; font-size: 34px; color: #14213d; letter-spacing: -0.5px; }
+  .sub { position: absolute; left: 40px; top: 82px; font-size: 17px; color: #6b7280; }
+  .stage { position: absolute; top: 140px; width: 280px; height: 590px; border-radius: 18px; background: #f3f4f8; padding: 0 0 16px; overflow: hidden; }
+  .stage .head { padding: 14px 18px; color: #fff; font-weight: 700; font-size: 19px; }
+  .stage .head small { display: block; font-weight: 400; font-size: 13px; opacity: .85; }
+  .n { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: rgba(255,255,255,.22); margin-right: 8px; font-size: 14px; }
+  .node { margin: 12px 14px 0; background: #fff; border: 1px solid #dfe3ea; border-radius: 12px; padding: 10px 12px; }
+  .node b { display: block; font-size: 15px; color: #14213d; }
+  .node span { font-size: 13px; color: #4b5563; line-height: 1.35; display: block; margin-top: 2px; }
+  .node .svc { display: inline-block; margin-top: 6px; font-size: 11.5px; font-weight: 700; color: #fff; padding: 2px 8px; border-radius: 99px; }
+  .row { display: flex; gap: 8px; margin: 12px 14px 0; }
+  .row .node { margin: 0; flex: 1; padding: 8px 9px; }
+  .row .node b { font-size: 13.5px; }
+  .branch { margin: 10px 14px 0; font-size: 12.5px; color: #6b7280; }
+  .arrow { position: absolute; top: 410px; width: 60px; height: 30px; }
+  .badge { position: absolute; top: 380px; width: 30px; height: 30px; border-radius: 50%; background: #ff6b5b; color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+  .data { position: absolute; top: 760px; width: 340px; height: 205px; border: 1.5px dashed #c9cfda; border-radius: 14px; padding: 12px 14px; background: #fff; }
+  .data h3 { font-size: 15px; color: #14213d; margin-bottom: 6px; display: flex; align-items: center; gap: 8px; }
+  .data h3 i { font-style: normal; display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: #ff6b5b; color: #fff; font-size: 13px; }
+  .data p { font-size: 12.5px; color: #6b7280; margin-bottom: 6px; }
+  pre { font-family: Consolas, monospace; font-size: 12.5px; line-height: 1.4; color: #14213d; background: #f3f4f8; border-radius: 8px; padding: 8px 10px; white-space: pre-wrap; }
+  .k { color: #c2410c; }
+  .c-trig { background: #1f9d6b; } .c-proc { background: #1f2f52; } .c-ia { background: #ff6b5b; } .c-ext { background: #0a66c2; } .c-res { background: #14213d; }
+</style>
+</head>
+<body>
+<h1>ContentFlow AI — Schéma de l'architecture (workflow n8n)</h1>
+<div class="sub">Déclencheur → traitement → IA → intégrations externes → résultat, avec les données échangées à chaque étape</div>
+
+<!-- 1. Déclencheur -->
+<div class="stage" style="left:40px">
+  <div class="head c-trig"><span class="n">1</span>Déclencheur<small>Démarre le flux automatiquement</small></div>
+  <div class="node"><b>Google Sheets Trigger</b><span>Interroge la feuille « Idées » chaque minute et détecte toute nouvelle ligne.</span><span class="svc c-trig">Google Sheets API</span></div>
+  <div class="node"><b>Feuille « Idées »</b><span>Colonnes :<br>• <code>sujet</code> : l'idée brute<br>• <code>lien</code> : URL d'un article (facultatif)<br>• <code>statut</code> : rempli par le workflow</span></div>
+  <div class="node"><b>Rôle humain</b><span>Une personne de l'équipe ajoute une idée. Aucune autre action n'est nécessaire.</span></div>
+</div>
+
+<!-- 2. Traitement -->
+<div class="stage" style="left:400px">
+  <div class="head c-proc"><span class="n">2</span>Traitement<small>Prépare la source et le contexte</small></div>
+  <div class="node"><b>IF : lien présent ?</b><span>Oriente le flux selon que la colonne <code>lien</code> est remplie.</span></div>
+  <div class="branch">oui ↓ &nbsp;&nbsp;&nbsp;&nbsp;&nbsp; non → directement au Code</div>
+  <div class="node"><b>HTTP Request</b><span>Télécharge la page de l'article (HTML).</span><span class="svc c-proc">Site web de l'article</span></div>
+  <div class="node"><b>Code : contexte brand voice</b><span>Nettoie le HTML (6 000 caractères max) et assemble la charte éditoriale, les mots interdits et 2 posts validés en exemples.</span></div>
+</div>
+
+<!-- 3. IA -->
+<div class="stage" style="left:760px">
+  <div class="head c-ia"><span class="n">3</span>IA générative<small>3 agents spécialisés en parallèle</small></div>
+  <div class="node"><b>Agent LinkedIn</b><span>Hook, corps, CTA, 3 à 5 hashtags</span></div>
+  <div class="node"><b>Agent X</b><span>Post ou thread, 280 caractères max par tweet</span></div>
+  <div class="node"><b>Agent Instagram</b><span>Légende, 10 à 15 hashtags, prompt visuel</span></div>
+  <div class="row">
+    <div class="node"><b>Ollama</b><span>qwen2.5:7b, en local</span><span class="svc c-ia">Ollama API</span></div>
+    <div class="node"><b>Parseur JSON</b><span>sortie structurée</span></div>
+  </div>
+  <div class="node"><b>Merge + Code : assembler</b><span>Regroupe les 3 sorties et formate le message de validation.</span></div>
+</div>
+
+<!-- 4. Intégrations externes -->
+<div class="stage" style="left:1120px">
+  <div class="head c-ext"><span class="n">4</span>Intégrations externes<small>Validation et publication</small></div>
+  <div class="node"><b>Slack : Send and Wait</b><span>Envoie les 3 brouillons dans #validation-contenus et <b style="display:inline;font-size:13px">met le flux en pause</b> jusqu'au clic « Valider » ou « Rejeter ».</span><span class="svc c-ext">Slack API</span></div>
+  <div class="node"><b>IF : validé ?</b><span>Lit la décision humaine (<code>data.approved</code>).</span></div>
+  <div class="node"><b>LinkedIn : créer un post</b><span>Publie la version LinkedIn validée (branche « oui »).</span><span class="svc c-ext">LinkedIn API</span></div>
+  <div class="node"><b>Google Sheets : mise à jour</b><span>Écrit le statut sur la ligne d'origine.</span><span class="svc c-trig">Google Sheets API</span></div>
+</div>
+
+<!-- 5. Résultat -->
+<div class="stage" style="left:1480px">
+  <div class="head c-res"><span class="n">5</span>Résultat<small>Ce que l'équipe obtient</small></div>
+  <div class="node"><b>Si validé</b><span>• Post publié sur LinkedIn<br>• Ligne de la feuille : <code>statut = publié</code></span></div>
+  <div class="node"><b>Si rejeté</b><span>• Rien n'est publié<br>• Ligne de la feuille : <code>statut = rejeté</code></span></div>
+  <div class="node"><b>Disponible dans Slack</b><span>Les versions X et Instagram, avec le prompt du visuel, prêtes à être publiées.</span></div>
+  <div class="node"><b>Traçabilité</b><span>Chaque idée garde son statut dans la feuille ; l'historique d'exécution est dans n8n.</span></div>
+</div>
+
+<!-- Flèches -->
+<svg class="arrow" style="left:330px"><path d="M2 15 H48" stroke="#9aa3b5" stroke-width="3"/><path d="M46 7 L58 15 L46 23 Z" fill="#9aa3b5"/></svg>
+<svg class="arrow" style="left:690px"><path d="M2 15 H48" stroke="#9aa3b5" stroke-width="3"/><path d="M46 7 L58 15 L46 23 Z" fill="#9aa3b5"/></svg>
+<svg class="arrow" style="left:1050px"><path d="M2 15 H48" stroke="#9aa3b5" stroke-width="3"/><path d="M46 7 L58 15 L46 23 Z" fill="#9aa3b5"/></svg>
+<svg class="arrow" style="left:1410px"><path d="M2 15 H48" stroke="#9aa3b5" stroke-width="3"/><path d="M46 7 L58 15 L46 23 Z" fill="#9aa3b5"/></svg>
+<div class="badge" style="left:345px">A</div>
+<div class="badge" style="left:705px">B</div>
+<div class="badge" style="left:1065px">C</div>
+<div class="badge" style="left:1425px">D</div>
+
+<!-- Données échangées -->
+<div class="data" style="left:40px">
+  <h3><i>A</i>Ligne de la feuille</h3>
+  <p>Déclencheur → Traitement</p>
+<pre>{
+  <span class="k">"row_number"</span>: 12,
+  <span class="k">"sujet"</span>: "Atelier IA pour les PME",
+  <span class="k">"lien"</span>: "https://…"
+}</pre>
+</div>
+<div class="data" style="left:400px; width:330px">
+  <h3><i>B</i>Contexte pour les agents</h3>
+  <p>Traitement → IA</p>
+<pre>{
+  <span class="k">"ligne"</span>: 12,
+  <span class="k">"sujet"</span>: "…",
+  <span class="k">"source"</span>: "sujet + texte de l'article",
+  <span class="k">"contexte"</span>: "charte + mots interdits + exemples"
+}</pre>
+</div>
+<div class="data" style="left:750px; width:350px">
+  <h3><i>C</i>Brouillons structurés</h3>
+  <p>IA → Intégrations (schéma JSON imposé)</p>
+<pre>{ <span class="k">"linkedin"</span>: {hook, corps, cta, hashtags[]},
+  <span class="k">"x"</span>: {type, tweets[]},
+  <span class="k">"instagram"</span>: {legende, hashtags[],
+                prompt_visuel},
+  <span class="k">"message"</span>: "texte formaté pour Slack" }</pre>
+</div>
+<div class="data" style="left:1120px; width:640px">
+  <h3><i>D</i>Décision humaine et écritures</h3>
+  <p>Intégrations → Résultat</p>
+<pre>Slack  → n8n      : { <span class="k">"data"</span>: { <span class="k">"approved"</span>: true } }
+n8n    → LinkedIn : texte = hook + corps + cta + hashtags (visibilité PUBLIC)
+n8n    → Sheets   : { <span class="k">"row_number"</span>: 12, <span class="k">"statut"</span>: "publié" | "rejeté" }</pre>
+  <p style="margin-top:8px">Secrets : aucun dans le fichier JSON. Chaque connexion utilise un identifiant n8n stocké chiffré (voir le registre des credentials).</p>
+</div>
+</body>
+</html>
